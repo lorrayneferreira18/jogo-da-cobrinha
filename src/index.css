@@ -17,3 +17,13 @@ html, body, #root {
 body {
   display: block;
 }
+
+.dpad-controls {
+  display: none;
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .dpad-controls {
+    display: grid;
+  }
+}
