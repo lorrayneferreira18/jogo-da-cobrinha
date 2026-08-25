@@ -83,7 +83,6 @@ export default function App() {
   }, []);
 
   const fetchLeaderboard = useCallback(async () => {
-    // Busca um lote maior, já ordenado do maior pro menor placar
     const { data, error } = await supabase
       .from("scores")
       .select("*")
@@ -91,8 +90,6 @@ export default function App() {
       .limit(200);
 
     if (!error && data) {
-      // Como a ordem já é do maior pro menor, a primeira ocorrência
-      // de cada usuário é automaticamente a sua melhor pontuação
       const seenUsers = new Set<string>();
       const bestScores: ScoreEntry[] = [];
 
@@ -125,14 +122,12 @@ export default function App() {
     }
   }, [user, score, fetchLeaderboard]);
 
-  // Salva a pontuação automaticamente assim que o jogo termina, se o usuário estiver logado
   useEffect(() => {
     if (isGameOver && user && !hasSubmitted && !isSubmitting) {
       submitScore();
     }
   }, [isGameOver, user, hasSubmitted, isSubmitting, submitScore]);
 
-  // Fundo 100% preto, sem margens/bordas brancas do navegador
   useEffect(() => {
     document.documentElement.style.margin = "0";
     document.documentElement.style.padding = "0";
@@ -145,7 +140,6 @@ export default function App() {
     document.body.style.overflowY = "auto";
   }, []);
 
-  // Mede o espaço realmente disponível e calcula o maior quadrado que cabe nele
   useEffect(() => {
     const area = gameAreaRef.current;
     if (!area) return;
@@ -194,7 +188,6 @@ export default function App() {
     setHasSubmitted(false);
   }, [speedLevel]);
 
-  // Controles de teclado
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       const key = e.key;
@@ -211,7 +204,6 @@ export default function App() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isGameOver, isRunning, resetGame, changeDirection]);
 
-  // Loop principal do jogo — desenha usando o boardSize atual em pixels reais do canvas
   useEffect(() => {
     if (!isRunning) return;
 
@@ -270,7 +262,6 @@ export default function App() {
         case "RIGHT": head.x += 1; break;
       }
 
-      // Colisão com a parede: bater na borda encerra o jogo
       if (head.x < 0 || head.x >= GRID_SIZE || head.y < 0 || head.y >= GRID_SIZE) {
         setIsRunning(false);
         setIsGameOver(true);
@@ -292,7 +283,6 @@ export default function App() {
           return newScore;
         });
         foodRef.current = getRandomFoodPosition(newSnake);
-        // A cada comida, a cobra fica um pouquinho mais rápida (com um limite mínimo)
         speedRef.current = Math.max(45, speedRef.current - 1.5);
       } else {
         newSnake.pop();
@@ -348,8 +338,17 @@ export default function App() {
         overflow: "hidden",
       }}
     >
-      {/* Cabeçalho: título, placar e velocidade (altura fixa) */}
-      <div style={{ flexShrink: 0, width: "100%", textAlign: "center", paddingTop: "clamp(8px, 2vh, 20px)" }}>
+      <div
+        style={{
+          flexShrink: 0,
+          width: "100%",
+          textAlign: "center",
+          paddingTop: "clamp(8px, 2vh, 20px)",
+          paddingLeft: "clamp(52px, 12vw, 70px)",
+          paddingRight: "clamp(52px, 12vw, 70px)",
+          boxSizing: "border-box",
+        }}
+      >
         <h1
           style={{
             letterSpacing: "4px",
@@ -399,7 +398,6 @@ export default function App() {
         </div>
       </div>
 
-      {/* Área do jogo: ocupa todo o espaço restante, tabuleiro centralizado e sempre quadrado */}
       <div
         ref={gameAreaRef}
         style={{
@@ -418,7 +416,6 @@ export default function App() {
             height={boardSize}
             style={{
               border: "2px solid #39ff14",
-              boxShadow: "0 0 20px rgba(57, 255, 20, 0.5)",
               width: "100%",
               height: "100%",
               display: "block",
@@ -492,7 +489,6 @@ export default function App() {
                   fontFamily: "'Courier New', monospace",
                   fontSize: "16px",
                   cursor: "pointer",
-                  textShadow: "0 0 5px #39ff14",
                 }}
               >
                 {isGameOver ? "JOGAR NOVAMENTE" : "INICIAR (ou ESPAÇO)"}
@@ -502,7 +498,6 @@ export default function App() {
         </div>
       </div>
 
-      {/* D-pad: só aparece em telas touch (controlado via CSS .dpad-controls) */}
       <div
         className="dpad-controls"
         style={{
@@ -547,22 +542,21 @@ export default function App() {
         </button>
       </div>
 
-      {/* Ícone fixo: só aparece quando o ranking está fechado, pra não sobrepor o painel */}
       {!isSidebarOpen && (
         <button
           onClick={() => setIsSidebarOpen(true)}
           style={{
             position: "fixed",
-            top: "16px",
-            left: "16px",
+            top: "clamp(8px, 2vh, 16px)",
+            left: "clamp(8px, 2vw, 16px)",
             zIndex: 60,
-            width: "44px",
-            height: "44px",
+            width: "clamp(36px, 9vw, 44px)",
+            height: "clamp(36px, 9vw, 44px)",
             borderRadius: "50%",
             backgroundColor: "#000000",
             border: "2px solid #39ff14",
             color: "#39ff14",
-            fontSize: "20px",
+            fontSize: "clamp(15px, 4vw, 20px)",
             cursor: "pointer",
           }}
           aria-label="Abrir ranking"
@@ -571,21 +565,20 @@ export default function App() {
         </button>
       )}
 
-      {/* Ícone fixo: abre o modal de perfil / login */}
       <button
         onClick={() => setIsAuthModalOpen(true)}
         style={{
           position: "fixed",
-          top: "16px",
-          right: "16px",
+          top: "clamp(8px, 2vh, 16px)",
+          right: "clamp(8px, 2vw, 16px)",
           zIndex: 60,
-          width: "44px",
-          height: "44px",
+          width: "clamp(36px, 9vw, 44px)",
+          height: "clamp(36px, 9vw, 44px)",
           borderRadius: "50%",
           backgroundColor: user ? "#39ff14" : "#000000",
           border: "2px solid #39ff14",
           color: user ? "#000000" : "#39ff14",
-          fontSize: user ? "18px" : "20px",
+          fontSize: user ? "clamp(13px, 3.5vw, 18px)" : "clamp(15px, 4vw, 20px)",
           fontWeight: "bold",
           cursor: "pointer",
         }}
